@@ -147,7 +147,11 @@ async function start() {
   app.get('/:chainId/:safeAddress', async (req, res) => {
     const { chainId, safeAddress } = parseSafeParams(req.params);
 
-    const dbTxs = (await loadWithPersistenceFallback(chainId!, safeAddress!))?.values();
+    if (!chainId || !safeAddress) {
+      return res.status(400).send('invalid chain id or safe address');
+    }
+
+    const dbTxs = (await loadWithPersistenceFallback(chainId, safeAddress))?.values();
 
     res.send(_.sortBy(Array.from(dbTxs ?? []), (t) => t.txn._nonce));
   });
